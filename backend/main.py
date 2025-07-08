@@ -1,0 +1,76 @@
+import torch
+from fastapi import FastAPI, Form
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel
+from pathlib import Path
+import time
+import io
+
+# Adjust the import path to find generate_image
+from generate_image import ImageGenerator
+
+# --- Application Setup ---
+app = FastAPI()
+
+# Create a directory for generated images
+static_dir = Path("generated_images")
+static_dir.mkdir(exist_ok=True)
+app.mount("/images", StaticFiles(directory=static_dir), name="images")
+
+# --- Model Loading ---
+# Load the model once when the server starts
+generator = None
+
+@app.on_event("startup")
+def load_model():
+    global generator
+    print("Loading and compiling model...")
+    generator = ImageGenerator()
+    print("Model ready.")
+
+# --- API Endpoints ---
+class GenerationRequest(BaseModel):
+    prompt: str
+    negative_prompt: str = "blurry, low quality, bad anatomy, deformed, ugly, disfigured, poor lighting"
+    num_inference_steps: int = 30
+    guidance_scale: float = 7.5
+    height: int = 1024
+    width: int = 1024
+
+@app.get("/")
+def read_root():
+    return {"status": "online"}
+
+@app.post("/generate")
+def generate_image_api(req: GenerationRequest):
+    if generator is None:
+        return {"error": "Model is not loaded yet"}, 503
+
+    image = generator.generate(
+        prompt=req.prompt,
+        negative_prompt=req.negative_prompt,
+        num_inference_steps=req.num_inference_steps,
+        guidance_scale=req.guidance_scale,
+        height=req.height,
+        width=req.width,
+    )
+    
+    # --- Save Image ---
+    timestamp = time.strftime("%Y%m%d-%H%M%S")
+    output_filename = f"generated_image_{timestamp}.png"
+    output_path = static_dir / output_filename
+    image.save(output_path)
+    
+    print(f"Image saved to {output_path}")
+    
+    # Return the path to the image
+    return {"image_url": f"/images/{output_filename}"}
+
+@app.on_event("shutdown")
+def cleanup():
+    global generator
+    del generator
+    if torch.cuda.is_available():
+        torch.cuda.empty_cache()
+    print("Resources cleaned up.") 

@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flux Image Generation</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #121212;
+            color: #e0e0e0;
+            margin: 0;
+            padding: 2rem;
+            display: flex;
+            justify-content: center;
+        }
+        .container {
+            width: 100%;
+            max-width: 800px;
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+        h1 {
+            color: #fff;
+            text-align: center;
+        }
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            background-color: #1e1e1e;
+            padding: 2rem;
+            border-radius: 8px;
+        }
+        textarea, input, button {
+            width: 100%;
+            padding: 0.8rem;
+            border-radius: 4px;
+            border: 1px solid #333;
+            background-color: #2a2a2a;
+            color: #e0e0e0;
+            font-size: 1rem;
+            box-sizing: border-box;
+        }
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        button:disabled {
+            background-color: #555;
+            cursor: not-allowed;
+        }
+        #result-container {
+            text-align: center;
+            background-color: #1e1e1e;
+            padding: 2rem;
+            border-radius: 8px;
+        }
+        #result-container img {
+            max-width: 100%;
+            border-radius: 4px;
+        }
+        .loader {
+            border: 8px solid #f3f3f3;
+            border-radius: 50%;
+            border-top: 8px solid #3498db;
+            width: 60px;
+            height: 60px;
+            animation: spin 2s linear infinite;
+            margin: 2rem auto;
+            display: none; /* Hidden by default */
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Flux Image Generation Service</h1>
+
+    <form id="generation-form">
+        <label for="prompt">Prompt</label>
+        <textarea id="prompt" name="prompt" required>A majestic space station orbiting a vibrant blue and green planet, highly detailed, photorealistic, 8k, cinematic lighting</textarea>
+        
+        <label for="negative_prompt">Negative Prompt</label>
+        <input type="text" id="negative_prompt" name="negative_prompt" value="blurry, low quality, bad anatomy, deformed, ugly, disfigured, poor lighting">
+
+        <button type="submit" id="generate-btn">Generate</button>
+    </form>
+
+    <div id="result-container">
+        <h2>Result</h2>
+        <div id="image-placeholder">
+            <p>Your generated image will appear here.</p>
+        </div>
+        <div class="loader" id="loader"></div>
+    </div>
+</div>
+
+<script>
+    const form = document.getElementById('generation-form');
+    const generateBtn = document.getElementById('generate-btn');
+    const imagePlaceholder = document.getElementById('image-placeholder');
+    const loader = document.getElementById('loader');
+    const backendUrl = 'http://127.0.0.1:8000'; // Assuming backend runs on this port
+
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const formData = new FormData(form);
+        const data = {
+            prompt: formData.get('prompt'),
+            negative_prompt: formData.get('negative_prompt'),
+            // You can add more fields here if needed
+        };
+
+        generateBtn.disabled = true;
+        generateBtn.textContent = 'Generating...';
+        imagePlaceholder.style.display = 'none';
+        loader.style.display = 'block';
+
+        try {
+            const response = await fetch(`${backendUrl}/generate`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(data),
+            });
+
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+
+            const result = await response.json();
+
+            if (result.image_url) {
+                const img = document.createElement('img');
+                // Use a timestamp to avoid caching issues
+                img.src = `${backendUrl}${result.image_url}?t=${new Date().getTime()}`;
+                imagePlaceholder.innerHTML = '';
+                imagePlaceholder.appendChild(img);
+            } else {
+                imagePlaceholder.innerHTML = '<p>Error generating image. Check the backend logs.</p>';
+            }
+
+        } catch (error) {
+            console.error('Error:', error);
+            imagePlaceholder.innerHTML = `<p>An error occurred: ${error.message}</p>`;
+        } finally {
+            generateBtn.disabled = false;
+            generateBtn.textContent = 'Generate';
+            loader.style.display = 'none';
+            imagePlaceholder.style.display = 'block';
+        }
+    });
+</script>
+
+</body>
+</html> 
