@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Flux Image Generation</title>
+    <title>Neysa Image Generation</title>
     <style>
         :root {
             --bg-color: #f4f2ff;
@@ -19,13 +19,16 @@
             background-color: var(--bg-color);
             color: var(--text-color);
             margin: 0;
-            padding: 2rem;
+            padding: 0 2rem;
         }
         .header {
             display: flex;
             align-items: center;
             gap: 1rem;
-            margin-bottom: 2rem;
+            padding: 1.5rem 0;
+            max-width: 1400px;
+            margin: 0 auto;
+            border-bottom: 1px solid var(--border-color);
         }
         .header img {
             height: 40px;
@@ -35,25 +38,36 @@
             color: var(--accent-color);
             margin: 0;
         }
-        .container {
+        .main-container {
             width: 100%;
-            max-width: 1200px;
-            margin: 0 auto;
+            max-width: 1400px;
+            margin: 2rem auto;
             display: grid;
-            grid-template-columns: 1fr 2fr;
+            grid-template-columns: 350px 1fr 300px;
             gap: 2rem;
+            align-items: flex-start;
         }
-        .control-panel, .history-panel {
+        .control-panel, .history-panel, .display-panel {
             background-color: var(--secondary-color);
             padding: 2rem;
             border-radius: 12px;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            box-shadow: 0 4px_6px rgba(0,0,0,0.05);
         }
-        form {
+        .display-panel {
+            min-height: 500px;
             display: flex;
-            flex-direction: column;
-            gap: 1rem;
+            align-items: center;
+            justify-content: center;
         }
+        #main-image-display {
+            width: 100%;
+        }
+        #main-image-display img {
+            max-width: 100%;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+        }
+        form { display: flex; flex-direction: column; gap: 1rem; }
         textarea, input, button {
             width: 100%;
             padding: 0.8rem;
@@ -64,10 +78,7 @@
             font-size: 1rem;
             box-sizing: border-box;
         }
-        textarea {
-            resize: vertical;
-            min-height: 120px;
-        }
+        textarea { resize: vertical; min-height: 120px; }
         button {
             background-color: var(--accent-color);
             color: white;
@@ -76,61 +87,46 @@
             transition: background-color 0.3s;
             font-weight: 500;
         }
-        button:hover {
-            background-color: var(--hover-color);
-        }
-        button:disabled {
-            background-color: #a78bfa;
-            cursor: not-allowed;
-        }
-        #result-container {
-            text-align: center;
-            margin-top: 1.5rem;
-        }
-        #result-container img {
-            max-width: 100%;
-            border-radius: 8px;
-            border: 1px solid var(--border-color);
-        }
+        button:hover { background-color: var(--hover-color); }
+        button:disabled { background-color: #a78bfa; cursor: not-allowed; }
         .loader {
             border: 5px solid #f3f3f3;
             border-radius: 50%;
             border-top: 5px solid var(--accent-color);
-            width: 40px;
-            height: 40px;
+            width: 50px;
+            height: 50px;
             animation: spin 1s linear infinite;
-            margin: 2rem auto;
-            display: none;
         }
         #history-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
             gap: 1rem;
-            max-height: 80vh;
+            max-height: 70vh;
             overflow-y: auto;
-        }
-        .history-item {
-            cursor: pointer;
-            border-radius: 8px;
-            overflow: hidden;
-            border: 1px solid var(--border-color);
-            transition: transform 0.2s, box-shadow 0.2s;
-        }
-        .history-item:hover {
-            transform: scale(1.05);
-            box-shadow: 0 8px 16px rgba(0,0,0,0.1);
         }
         .history-item img {
             width: 100%;
             height: auto;
             display: block;
+            cursor: pointer;
+            border-radius: 8px;
+            border: 2px solid transparent;
+            transition: border-color 0.3s;
+        }
+        .history-item img:hover, .history-item.selected img {
+            border-color: var(--accent-color);
         }
         @keyframes spin {
             0% { transform: rotate(0deg); }
             100% { transform: rotate(360deg); }
         }
+        @media (max-width: 1200px) {
+            .main-container {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
         @media (max-width: 900px) {
-            .container {
+            .main-container {
                 grid-template-columns: 1fr;
             }
         }
@@ -139,11 +135,11 @@
 <body>
 
 <div class="header">
-    <img src="Neysa Logo.png" alt="Company Logo">
-    <h1>Flux Generation Service</h1>
+    <img src="neysa-logo.png" alt="Company Logo">
+    <h1>Neysa-Image Generation</h1>
 </div>
 
-<div class="container">
+<div class="main-container">
     <div class="control-panel">
         <form id="generation-form">
             <h2>Create New Image</h2>
@@ -155,49 +151,44 @@
 
             <button type="submit" id="generate-btn">Generate</button>
         </form>
+    </div>
 
-        <div id="result-container">
-            <div class="loader" id="loader"></div>
-            <div id="image-placeholder">
-                <p>Your generated image will appear here.</p>
-            </div>
+    <div class="display-panel">
+        <div id="main-image-display">
+            <p>Your generated image will appear here.</p>
         </div>
     </div>
 
     <div class="history-panel">
         <h2>History</h2>
-        <div id="history-grid">
-            <!-- History items will be inserted here -->
-        </div>
+        <div id="history-grid"></div>
     </div>
 </div>
 
 <script>
     const form = document.getElementById('generation-form');
     const generateBtn = document.getElementById('generate-btn');
-    const imagePlaceholder = document.getElementById('image-placeholder');
-    const loader = document.getElementById('loader');
+    const mainImageDisplay = document.getElementById('main-image-display');
     const historyGrid = document.getElementById('history-grid');
     const promptTextarea = document.getElementById('prompt');
 
-    // Remove the hardcoded backend URL
-    // const backendUrl = 'http://localhost:8000';
+    const getHistory = () => JSON.parse(localStorage.getItem('generationHistory')) || [];
+    const saveHistory = (history) => localStorage.setItem('generationHistory', JSON.stringify(history));
 
-    const getHistory = () => {
-        const history = localStorage.getItem('generationHistory');
-        return history ? JSON.parse(history) : [];
+    const setMainImage = (item) => {
+        mainImageDisplay.innerHTML = `<img src="${item.imageUrl}" alt="${item.prompt}">`;
     };
-
-    const saveHistory = (history) => {
-        localStorage.setItem('generationHistory', JSON.stringify(history));
+    
+    const showLoader = (show) => {
+        if (show) {
+            mainImageDisplay.innerHTML = '<div class="loader"></div>';
+        }
     };
 
     const addToHistory = (item) => {
         let history = getHistory();
-        history.unshift(item); // Add to the beginning
-        if (history.length > 20) { // Keep last 20 items
-            history = history.slice(0, 20);
-        }
+        history.unshift(item);
+        if (history.length > 20) history.pop();
         saveHistory(history);
         renderHistory();
     };
@@ -205,23 +196,25 @@
     const renderHistory = () => {
         const history = getHistory();
         historyGrid.innerHTML = '';
-        history.forEach(item => {
+        history.forEach((item, index) => {
             const historyItem = document.createElement('div');
             historyItem.className = 'history-item';
-            // Use relative paths for history images
-            historyItem.innerHTML = `<img src="${item.imageUrl}" alt="${item.prompt}" title="${item.prompt}">`;
+            historyItem.dataset.index = index;
+            historyItem.innerHTML = `<img src="${item.imageUrl}" alt="Thumbnail for: ${item.prompt}" title="${item.prompt}">`;
+            
             historyItem.addEventListener('click', () => {
+                setMainImage(item);
                 promptTextarea.value = item.prompt;
-                // Use relative paths for history images
-                imagePlaceholder.innerHTML = `<img src="${item.imageUrl}" alt="${item.prompt}">`;
+                document.querySelectorAll('.history-item.selected').forEach(el => el.classList.remove('selected'));
+                historyItem.classList.add('selected');
             });
+
             historyGrid.appendChild(historyItem);
         });
     };
 
     form.addEventListener('submit', async (e) => {
         e.preventDefault();
-
         const formData = new FormData(form);
         const data = {
             prompt: formData.get('prompt'),
@@ -230,12 +223,10 @@
 
         generateBtn.disabled = true;
         generateBtn.textContent = 'Generating...';
-        imagePlaceholder.style.display = 'none';
-        loader.style.display = 'block';
+        showLoader(true);
 
         try {
-            // Use a relative path for the API call
-            const response = await fetch(`/generate`, {
+            const response = await fetch('/generate', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(data),
@@ -247,34 +238,36 @@
             }
 
             const result = await response.json();
+            if (!result.image_url) throw new Error('Image URL not found in response.');
 
-            if (result.image_url) {
-                // The returned URL is already relative, so we can use it directly
-                const relativeImageUrl = `${result.image_url}?t=${new Date().getTime()}`;
-                const img = document.createElement('img');
-                img.src = relativeImageUrl;
-                img.alt = data.prompt;
-                imagePlaceholder.innerHTML = '';
-                imagePlaceholder.appendChild(img);
-
-                addToHistory({ prompt: data.prompt, imageUrl: relativeImageUrl });
-            } else {
-                throw new Error('Image URL not found in response.');
-            }
+            const newItem = {
+                prompt: data.prompt,
+                imageUrl: `${result.image_url}?t=${new Date().getTime()}`
+            };
+            
+            setMainImage(newItem);
+            addToHistory(newItem);
 
         } catch (error) {
             console.error('Error:', error);
-            imagePlaceholder.innerHTML = `<p>An error occurred: ${error.message}</p>`;
+            mainImageDisplay.innerHTML = `<p>An error occurred: ${error.message}</p>`;
         } finally {
             generateBtn.disabled = false;
             generateBtn.textContent = 'Generate';
-            loader.style.display = 'none';
-            imagePlaceholder.style.display = 'block';
         }
     });
 
-    // Initial render of history on page load
-    document.addEventListener('DOMContentLoaded', renderHistory);
+    document.addEventListener('DOMContentLoaded', () => {
+        const history = getHistory();
+        if (history.length > 0) {
+            setMainImage(history[0]);
+            history[0].element = document.querySelector('.history-item');
+        }
+        renderHistory();
+        if (document.querySelector('.history-item')) {
+            document.querySelector('.history-item').classList.add('selected');
+        }
+    });
 </script>
 
 </body>
