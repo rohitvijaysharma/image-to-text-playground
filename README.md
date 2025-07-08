@@ -2,16 +2,40 @@
 
 This project provides a web interface to generate images from text prompts using the Stable Diffusion XL model, served by a FastAPI backend.
 
-## Project Structure
+## Quick Start (for VS Code Remote Users)
 
-- `frontend/`: Contains the user-facing HTML/CSS/JS application.
-- `backend/`: Contains the FastAPI microservice and image generation logic.
-  - `generate_image.py`: A class that handles loading the model and running inference.
-  - `main.py`: The FastAPI application that serves the model and generated images.
-  - `requirements.txt`: Python dependencies for the backend.
-  - `generated_images/`: Directory where output images are saved (created automatically).
+This is the easiest way to get up and running.
 
-## Setup
+1.  **Open the project in VS Code.** If you're not already there, open the `flux_text_to_image` folder.
+
+2.  **Open a New Terminal.** You can do this from the menu (`Terminal > New Terminal`) or by pressing `` ` ``.
+
+3.  **Install Dependencies.** Run the following command in the terminal. This will install all the necessary Python packages. This step can take a long time, especially the first time.
+    ```bash
+    pip install -r backend/requirements.txt
+    ```
+
+4.  **Start the Backend Server.** Run this command to start the image generation server.
+    ```bash
+    python -m uvicorn backend.main:app --host 0.0.0.0 --port 8000 --root-path backend
+    ```
+    - **Wait for the model to load.** The first time you run this, it will download several gigabytes of model files and then compile them. This can take **over 20 minutes**. You will see a lot of download progress bars. The server is ready when you see the message: `Uvicorn running on http://0.0.0.0:8000`.
+
+5.  **Forward the Port.**
+    - A popup should appear in VS Code asking if you want to "Forward port 8000". Click **"Forward Port"**.
+    - If it doesn't appear, open the **Ports** tab in the terminal pane, and click **"Forward a Port"**, then enter `8000`.
+
+6.  **Open the App.**
+    - Once the port is forwarded, VS Code will show you a "Local Address". It should be `http://localhost:8000`.
+    - **Click on that link** or open it in your local web browser.
+
+You should now see the web interface and be able to generate images!
+
+---
+
+## Manual Setup
+
+Follow these steps if you are not using the VS Code remote development environment.
 
 1.  **Clone the repository (if you haven't already):**
     ```bash
@@ -19,53 +43,28 @@ This project provides a web interface to generate images from text prompts using
     cd flux_text_to_image
     ```
 
-2.  **Set up the Python environment:**
-    It is highly recommended to use a virtual environment. The following commands assume you are using `conda`.
-
+2.  **Set up a Python Environment:**
+    It is highly recommended to use a virtual environment.
     ```bash
-    # Create and activate a new conda environment
-    conda create --name flux_env python=3.9
-    conda activate flux_env
+    # Create and activate a new virtual environment
+    python3 -m venv venv
+    source venv/bin/activate
     ```
 
 3.  **Install backend dependencies:**
-    Navigate to the backend directory and install the required packages.
-
     ```bash
-    cd backend
-    pip install -r requirements.txt
+    pip install -r backend/requirements.txt
     ```
-    *Note: The installation, especially for PyTorch, can take a significant amount of time.*
 
-## Running the Application
-
-You need to run the backend server first.
-
-1.  **Start the Backend Service:**
-    From the `backend` directory, run the Uvicorn server:
-
+4.  **Start the Backend Service:**
     ```bash
-    cd backend
-    uvicorn main:app --host 0.0.0.0 --port 8000
+    # From the project's root directory
+    python -m uvicorn backend.main:app --host 0.0.0.0 --port 8000 --root-path backend
     ```
-    - The server will start on `http://0.0.0.0:8000`.
-    - The first time you start it, it will download the Stable Diffusion model (several gigabytes) and compile it. This process is lengthy and may take over 15-20 minutes depending on your network and hardware. Subsequent startups will be much faster.
 
-2.  **Access the Frontend:**
-    Once the backend server is running and you see the "Model ready" message, open the `frontend/index.html` file in your web browser.
-
-    - You can do this by navigating to the file in your file explorer and double-clicking it.
-    - Alternatively, you can serve it with a simple python webserver from the project root directory: `python3 -m http.server 8080` and then navigate to `http://localhost:8080/frontend/`.
-
-3.  **Generate an Image:**
-    - Use the web interface to enter a prompt.
-    - Click "Generate".
-    - The image will appear below the form once generation is complete.
-
-## How It Works
-
-- The **FastAPI backend** (`backend/main.py`) loads the `ImageGenerator` class on startup. This loads the entire Stable Diffusion model into GPU memory and compiles it for performance.
-- The **frontend** (`frontend/index.html`) sends a POST request to the `/generate` endpoint of the backend API.
-- The backend generates the image and saves it to the `backend/generated_images` directory.
-- The backend responds with a JSON object containing the URL of the generated image.
-- The frontend then displays this image. 
+5.  **Access the Application:**
+    - If you are running on a remote server, you will need to use SSH to forward port 8000.
+      ```bash
+      ssh -L 8000:localhost:8000 user@your_server_ip
+      ```
+    - Then, open `http://localhost:8000` in your local web browser. 
