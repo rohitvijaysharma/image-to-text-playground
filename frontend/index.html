@@ -172,6 +172,9 @@
     const historyGrid = document.getElementById('history-grid');
     const promptTextarea = document.getElementById('prompt');
 
+    // Use a blank base URL, as the app is self-hosted.
+    const backendUrl = '';
+
     const getHistory = () => JSON.parse(localStorage.getItem('generationHistory')) || [];
     const saveHistory = (history) => localStorage.setItem('generationHistory', JSON.stringify(history));
 
@@ -226,7 +229,7 @@
         showLoader(true);
 
         try {
-            const response = await fetch('/generate', {
+            const response = await fetch(`${backendUrl}/generate`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(data),
@@ -242,7 +245,8 @@
 
             const newItem = {
                 prompt: data.prompt,
-                imageUrl: `${result.image_url}?t=${new Date().getTime()}`
+                // Use the full URL from the backend response for history
+                imageUrl: result.full_image_url
             };
             
             setMainImage(newItem);

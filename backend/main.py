@@ -1,5 +1,5 @@
 import torch
-from fastapi import FastAPI, Form
+from fastapi import FastAPI, Form, Request
 from fastapi.responses import FileResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
@@ -52,7 +52,7 @@ class GenerationRequest(BaseModel):
     width: int = 1024
 
 @app.post("/generate")
-def generate_image_api(req: GenerationRequest):
+def generate_image_api(req: GenerationRequest, http_request: Request):
     if generator is None:
         return {"error": "Model is not loaded yet"}, 503
 
@@ -72,7 +72,10 @@ def generate_image_api(req: GenerationRequest):
     
     print(f"Image saved to {output_path}")
     
-    return {"image_url": f"/images/{output_filename}"}
+    image_url = f"/images/{output_filename}"
+    full_image_url = f"{http_request.base_url.scheme}://{http_request.base_url.netloc}{image_url}"
+
+    return {"image_url": image_url, "full_image_url": full_image_url}
 
 @app.on_event("shutdown")
 def cleanup():
