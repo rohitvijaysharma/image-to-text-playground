@@ -180,7 +180,8 @@
     const historyGrid = document.getElementById('history-grid');
     const promptTextarea = document.getElementById('prompt');
 
-    const backendUrl = 'http://localhost:8000'; // Should be correct if port forwarding is used
+    // Remove the hardcoded backend URL
+    // const backendUrl = 'http://localhost:8000';
 
     const getHistory = () => {
         const history = localStorage.getItem('generationHistory');
@@ -207,9 +208,11 @@
         history.forEach(item => {
             const historyItem = document.createElement('div');
             historyItem.className = 'history-item';
+            // Use relative paths for history images
             historyItem.innerHTML = `<img src="${item.imageUrl}" alt="${item.prompt}" title="${item.prompt}">`;
             historyItem.addEventListener('click', () => {
                 promptTextarea.value = item.prompt;
+                // Use relative paths for history images
                 imagePlaceholder.innerHTML = `<img src="${item.imageUrl}" alt="${item.prompt}">`;
             });
             historyGrid.appendChild(historyItem);
@@ -231,7 +234,8 @@
         loader.style.display = 'block';
 
         try {
-            const response = await fetch(`${backendUrl}/generate`, {
+            // Use a relative path for the API call
+            const response = await fetch(`/generate`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(data),
@@ -245,14 +249,15 @@
             const result = await response.json();
 
             if (result.image_url) {
-                const fullImageUrl = `${backendUrl}${result.image_url}?t=${new Date().getTime()}`;
+                // The returned URL is already relative, so we can use it directly
+                const relativeImageUrl = `${result.image_url}?t=${new Date().getTime()}`;
                 const img = document.createElement('img');
-                img.src = fullImageUrl;
+                img.src = relativeImageUrl;
                 img.alt = data.prompt;
                 imagePlaceholder.innerHTML = '';
                 imagePlaceholder.appendChild(img);
 
-                addToHistory({ prompt: data.prompt, imageUrl: fullImageUrl });
+                addToHistory({ prompt: data.prompt, imageUrl: relativeImageUrl });
             } else {
                 throw new Error('Image URL not found in response.');
             }

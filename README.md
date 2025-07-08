@@ -15,9 +15,9 @@ This is the easiest way to get up and running.
     pip install -r backend/requirements.txt
     ```
 
-4.  **Start the Backend Server.** Run this command to start the image generation server.
+4.  **Start the Backend Server.** Run this command **from the project's root directory** (`flux_text_to_image/`) to start the image generation server.
     ```bash
-    python -m uvicorn backend.main:app --host 0.0.0.0 --port 8000 --root-path backend
+    python -m uvicorn backend.main:app --host 0.0.0.0 --port 8000
     ```
     - **Wait for the model to load.** The first time you run this, it will download several gigabytes of model files and then compile them. This can take **over 20 minutes**. You will see a lot of download progress bars. The server is ready when you see the message: `Uvicorn running on http://0.0.0.0:8000`.
 
@@ -59,7 +59,7 @@ Follow these steps if you are not using the VS Code remote development environme
 4.  **Start the Backend Service:**
     ```bash
     # From the project's root directory
-    python -m uvicorn backend.main:app --host 0.0.0.0 --port 8000 --root-path backend
+    python -m uvicorn backend.main:app --host 0.0.0.0 --port 8000
     ```
 
 5.  **Access the Application:**

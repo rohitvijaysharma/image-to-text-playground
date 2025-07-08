@@ -10,6 +10,12 @@ import io
 
 from generate_image import ImageGenerator
 
+# --- Absolute Path Setup ---
+# This makes the app runnable from any directory
+BACKEND_DIR = Path(__file__).resolve().parent
+ROOT_DIR = BACKEND_DIR.parent
+FRONTEND_DIR = ROOT_DIR / "frontend"
+
 # --- Application Setup ---
 app = FastAPI()
 
@@ -25,8 +31,7 @@ app.add_middleware(
 # --- Model Loading and Static Files ---
 generator = None
 
-# Mount generated images directory first
-generated_images_dir = Path("generated_images")
+generated_images_dir = BACKEND_DIR / "generated_images"
 generated_images_dir.mkdir(exist_ok=True)
 app.mount("/images", StaticFiles(directory=generated_images_dir), name="images")
 
@@ -78,5 +83,4 @@ def cleanup():
     print("Resources cleaned up.")
 
 # Mount the frontend directory as the last step
-# This will serve index.html for the root path and other frontend assets
-app.mount("/", StaticFiles(directory="../frontend", html=True), name="frontend") 
+app.mount("/", StaticFiles(directory=FRONTEND_DIR, html=True), name="frontend") 
