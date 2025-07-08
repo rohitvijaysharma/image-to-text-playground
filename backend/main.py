@@ -7,6 +7,10 @@ from pydantic import BaseModel
 from pathlib import Path
 import time
 import io
+import sys
+
+# Add the backend directory to the Python path
+sys.path.append(str(Path(__file__).resolve().parent))
 
 from generate_image import ImageGenerator
 
