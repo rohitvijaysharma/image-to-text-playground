@@ -7,7 +7,6 @@
     <style>
         :root {
             --bg-color: #f4f2ff;
-            --primary-color: #e0d8ff;
             --secondary-color: #ffffff;
             --text-color: #333;
             --accent-color: #7c3aed;
@@ -30,14 +29,8 @@
             margin: 0 auto;
             border-bottom: 1px solid var(--border-color);
         }
-        .header img {
-            height: 40px;
-        }
-        .header h1 {
-            font-size: 1.5rem;
-            color: var(--accent-color);
-            margin: 0;
-        }
+        .header img { height: 40px; }
+        .header h1 { font-size: 1.5rem; color: var(--accent-color); margin: 0; }
         .main-container {
             width: 100%;
             max-width: 1400px;
@@ -47,89 +40,59 @@
             gap: 2rem;
             align-items: flex-start;
         }
-        .control-panel, .history-panel, .display-panel {
+        .control-panel, .history-panel, .display-panel, .options-panel {
             background-color: var(--secondary-color);
             padding: 2rem;
             border-radius: 12px;
-            box-shadow: 0 4px_6px rgba(0,0,0,0.05);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
         }
+        .center-column { display: flex; flex-direction: column; gap: 2rem; }
         .display-panel {
             min-height: 500px;
             display: flex;
             align-items: center;
             justify-content: center;
         }
-        #main-image-display {
+        .options-panel { padding: 1.5rem; }
+        .options-panel h4 { margin-top: 0; }
+        #main-image-display { width: 100%; text-align: center; }
+        #main-image-display img { max-width: 100%; border-radius: 8px; border: 1px solid var(--border-color); }
+        #options-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1rem; }
+        #options-grid img, .history-item-thumbnail {
             width: 100%;
-        }
-        #main-image-display img {
-            max-width: 100%;
-            border-radius: 8px;
-            border: 1px solid var(--border-color);
-        }
-        form { display: flex; flex-direction: column; gap: 1rem; }
-        textarea, input, button {
-            width: 100%;
-            padding: 0.8rem;
-            border-radius: 8px;
-            border: 1px solid var(--border-color);
-            background-color: var(--bg-color);
-            color: var(--text-color);
-            font-size: 1rem;
-            box-sizing: border-box;
-        }
-        textarea { resize: vertical; min-height: 120px; }
-        button {
-            background-color: var(--accent-color);
-            color: white;
-            border: none;
-            cursor: pointer;
-            transition: background-color 0.3s;
-            font-weight: 500;
-        }
-        button:hover { background-color: var(--hover-color); }
-        button:disabled { background-color: #a78bfa; cursor: not-allowed; }
-        .loader {
-            border: 5px solid #f3f3f3;
-            border-radius: 50%;
-            border-top: 5px solid var(--accent-color);
-            width: 50px;
-            height: 50px;
-            animation: spin 1s linear infinite;
-        }
-        #history-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
-            gap: 1rem;
-            max-height: 70vh;
-            overflow-y: auto;
-        }
-        .history-item img {
-            width: 100%;
-            height: auto;
-            display: block;
             cursor: pointer;
             border-radius: 8px;
             border: 2px solid transparent;
             transition: border-color 0.3s;
         }
-        .history-item img:hover, .history-item.selected img {
-            border-color: var(--accent-color);
+        #options-grid img:hover, .history-item-thumbnail:hover, .active-thumbnail { border-color: var(--accent-color); }
+        form { display: flex; flex-direction: column; gap: 1rem; }
+        textarea, input, button {
+            width: 100%; padding: 0.8rem; border-radius: 8px; border: 1px solid var(--border-color);
+            background-color: var(--bg-color); color: var(--text-color); font-size: 1rem; box-sizing: border-box;
         }
-        @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
+        textarea { resize: vertical; min-height: 120px; }
+        button {
+            background-color: var(--accent-color); color: white; border: none;
+            cursor: pointer; transition: background-color 0.3s; font-weight: 500;
         }
-        @media (max-width: 1200px) {
-            .main-container {
-                grid-template-columns: 1fr 1fr;
-            }
+        button:hover { background-color: var(--hover-color); }
+        button:disabled { background-color: #a78bfa; cursor: not-allowed; }
+        .loader {
+            border: 5px solid #f3f3f3; border-radius: 50%; border-top: 5px solid var(--accent-color);
+            width: 50px; height: 50px; animation: spin 1s linear infinite;
         }
-        @media (max-width: 900px) {
-            .main-container {
-                grid-template-columns: 1fr;
-            }
+        #history-container { max-height: 80vh; overflow-y: auto; }
+        .history-prompt-group { margin-bottom: 1.5rem; }
+        .history-prompt-group h3 {
+            font-size: 0.9rem; margin: 0 0 0.75rem 0; font-weight: 500; word-wrap: break-word;
+            cursor: pointer; color: #555;
         }
+        .history-prompt-group h3:hover { color: var(--accent-color); }
+        .history-thumbnail-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.5rem; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        @media (max-width: 1200px) { .main-container { grid-template-columns: 1fr 1fr; } }
+        @media (max-width: 900px) { .main-container { grid-template-columns: 1fr; } }
     </style>
 </head>
 <body>
@@ -145,23 +108,25 @@
             <h2>Create New Image</h2>
             <label for="prompt">Prompt</label>
             <textarea id="prompt" name="prompt" required>A majestic space station orbiting a vibrant blue and green planet, highly detailed, photorealistic, 8k, cinematic lighting</textarea>
-            
             <label for="negative_prompt">Negative Prompt</label>
             <input type="text" id="negative_prompt" name="negative_prompt" value="blurry, low quality, bad anatomy, deformed, ugly, disfigured, poor lighting">
-
             <button type="submit" id="generate-btn">Generate</button>
         </form>
     </div>
 
-    <div class="display-panel">
-        <div id="main-image-display">
-            <p>Your generated image will appear here.</p>
+    <div class="center-column">
+        <div class="display-panel">
+            <div id="main-image-display"><p>Your generated image will appear here.</p></div>
+        </div>
+        <div class="options-panel">
+            <h4>Options</h4>
+            <div id="options-grid"></div>
         </div>
     </div>
 
     <div class="history-panel">
         <h2>History</h2>
-        <div id="history-grid"></div>
+        <div id="history-container"></div>
     </div>
 </div>
 
@@ -169,51 +134,72 @@
     const form = document.getElementById('generation-form');
     const generateBtn = document.getElementById('generate-btn');
     const mainImageDisplay = document.getElementById('main-image-display');
-    const historyGrid = document.getElementById('history-grid');
+    const optionsGrid = document.getElementById('options-grid');
+    const historyContainer = document.getElementById('history-container');
     const promptTextarea = document.getElementById('prompt');
-
-    // Use a blank base URL, as the app is self-hosted.
     const backendUrl = '';
 
     const getHistory = () => JSON.parse(localStorage.getItem('generationHistory')) || [];
     const saveHistory = (history) => localStorage.setItem('generationHistory', JSON.stringify(history));
 
-    const setMainImage = (item) => {
-        mainImageDisplay.innerHTML = `<img src="${item.imageUrl}" alt="${item.prompt}">`;
-    };
-    
-    const showLoader = (show) => {
-        if (show) {
-            mainImageDisplay.innerHTML = '<div class="loader"></div>';
-        }
+    const setMainImage = (imageUrl, prompt) => mainImageDisplay.innerHTML = `<img src="${imageUrl}" alt="${prompt}">`;
+    const showLoader = (show) => { if (show) mainImageDisplay.innerHTML = '<div class="loader"></div>'; };
+
+    const renderOptions = (imageUrls, prompt) => {
+        optionsGrid.innerHTML = '';
+        imageUrls.forEach((url, index) => {
+            const img = document.createElement('img');
+            img.src = url;
+            img.alt = `Option ${index + 1}`;
+            img.dataset.url = url;
+            img.addEventListener('click', () => {
+                setMainImage(url, prompt);
+                document.querySelectorAll('#options-grid img').forEach(el => el.classList.remove('active-thumbnail'));
+                img.classList.add('active-thumbnail');
+            });
+            optionsGrid.appendChild(img);
+        });
+        if (optionsGrid.firstChild) optionsGrid.firstChild.classList.add('active-thumbnail');
     };
 
     const addToHistory = (item) => {
         let history = getHistory();
         history.unshift(item);
-        if (history.length > 20) history.pop();
+        if (history.length > 10) history.pop();
         saveHistory(history);
         renderHistory();
     };
 
     const renderHistory = () => {
         const history = getHistory();
-        historyGrid.innerHTML = '';
-        history.forEach((item, index) => {
-            const historyItem = document.createElement('div');
-            historyItem.className = 'history-item';
-            historyItem.dataset.index = index;
-            historyItem.innerHTML = `<img src="${item.imageUrl}" alt="Thumbnail for: ${item.prompt}" title="${item.prompt}">`;
+        historyContainer.innerHTML = '';
+        history.forEach(item => {
+            const groupDiv = document.createElement('div');
+            groupDiv.className = 'history-prompt-group';
             
-            historyItem.addEventListener('click', () => {
-                setMainImage(item);
-                promptTextarea.value = item.prompt;
-                document.querySelectorAll('.history-item.selected').forEach(el => el.classList.remove('selected'));
-                historyItem.classList.add('selected');
-            });
+            const promptTitle = document.createElement('h3');
+            promptTitle.textContent = item.prompt;
+            promptTitle.addEventListener('click', () => loadFromHistory(item));
+            groupDiv.appendChild(promptTitle);
 
-            historyGrid.appendChild(historyItem);
+            const thumbGrid = document.createElement('div');
+            thumbGrid.className = 'history-thumbnail-grid';
+            item.full_image_urls.slice(0, 4).forEach(url => { // Show up to 4 thumbnails
+                const img = document.createElement('img');
+                img.src = url;
+                img.className = 'history-item-thumbnail';
+                img.addEventListener('click', () => loadFromHistory(item));
+                thumbGrid.appendChild(img);
+            });
+            groupDiv.appendChild(thumbGrid);
+            historyContainer.appendChild(groupDiv);
         });
+    };
+    
+    const loadFromHistory = (item) => {
+        promptTextarea.value = item.prompt;
+        setMainImage(item.full_image_urls[0], item.prompt);
+        renderOptions(item.full_image_urls, item.prompt);
     };
 
     form.addEventListener('submit', async (e) => {
@@ -223,10 +209,10 @@
             prompt: formData.get('prompt'),
             negative_prompt: formData.get('negative_prompt'),
         };
-
         generateBtn.disabled = true;
         generateBtn.textContent = 'Generating...';
         showLoader(true);
+        optionsGrid.innerHTML = '';
 
         try {
             const response = await fetch(`${backendUrl}/generate`, {
@@ -234,24 +220,17 @@
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(data),
             });
-
             if (!response.ok) {
                 const errorData = await response.json().catch(() => ({ detail: 'Unknown server error' }));
                 throw new Error(`HTTP error ${response.status}: ${errorData.detail}`);
             }
-
             const result = await response.json();
-            if (!result.image_url) throw new Error('Image URL not found in response.');
-
-            const newItem = {
-                prompt: data.prompt,
-                // Use the full URL from the backend response for history
-                imageUrl: result.full_image_url
-            };
-            
-            setMainImage(newItem);
+            if (!result.full_image_urls || result.full_image_urls.length === 0) {
+                throw new Error('Image URLs not found in response.');
+            }
+            const newItem = { prompt: data.prompt, full_image_urls: result.full_image_urls };
+            loadFromHistory(newItem);
             addToHistory(newItem);
-
         } catch (error) {
             console.error('Error:', error);
             mainImageDisplay.innerHTML = `<p>An error occurred: ${error.message}</p>`;
@@ -263,14 +242,8 @@
 
     document.addEventListener('DOMContentLoaded', () => {
         const history = getHistory();
-        if (history.length > 0) {
-            setMainImage(history[0]);
-            history[0].element = document.querySelector('.history-item');
-        }
+        if (history.length > 0) loadFromHistory(history[0]);
         renderHistory();
-        if (document.querySelector('.history-item')) {
-            document.querySelector('.history-item').classList.add('selected');
-        }
     });
 </script>
 

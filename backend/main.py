@@ -60,26 +60,34 @@ def generate_image_api(req: GenerationRequest, http_request: Request):
     if generator is None:
         return {"error": "Model is not loaded yet"}, 503
 
-    image = generator.generate(
+    images = generator.generate(
         prompt=req.prompt,
         negative_prompt=req.negative_prompt,
         num_inference_steps=req.num_inference_steps,
         guidance_scale=req.guidance_scale,
         height=req.height,
         width=req.width,
+        num_images_per_prompt=5  # Generate 5 images
     )
     
     timestamp = time.strftime("%Y%m%d-%H%M%S")
-    output_filename = f"generated_image_{timestamp}.png"
-    output_path = generated_images_dir / output_filename
-    image.save(output_path)
-    
-    print(f"Image saved to {output_path}")
-    
-    image_url = f"/images/{output_filename}"
-    full_image_url = f"{http_request.base_url.scheme}://{http_request.base_url.netloc}{image_url}"
+    image_urls = []
+    full_image_urls = []
 
-    return {"image_url": image_url, "full_image_url": full_image_url}
+    for i, image in enumerate(images):
+        output_filename = f"generated_image_{timestamp}_{i}.png"
+        output_path = generated_images_dir / output_filename
+        image.save(output_path)
+        
+        relative_url = f"/images/{output_filename}"
+        full_url = f"{http_request.base_url.scheme}://{http_request.base_url.netloc}{relative_url}"
+        
+        image_urls.append(relative_url)
+        full_image_urls.append(full_url)
+    
+    print(f"Saved {len(image_urls)} images with timestamp {timestamp}")
+    
+    return {"image_urls": image_urls, "full_image_urls": full_image_urls}
 
 @app.on_event("shutdown")
 def cleanup():

@@ -33,18 +33,20 @@ class ImageGenerator:
         guidance_scale: float = 7.5,
         height: int = 1024,
         width: int = 1024,
+        num_images_per_prompt: int = 1,
     ):
-        print(f"Generating image for prompt: '{prompt}'")
+        print(f"Generating {num_images_per_prompt} image(s) for prompt: '{prompt}'")
         with torch.no_grad():
-            image = self.pipe(
+            images = self.pipe(
                 prompt=prompt,
                 negative_prompt=negative_prompt,
                 num_inference_steps=num_inference_steps,
                 guidance_scale=guidance_scale,
                 height=height,
                 width=width,
-            ).images[0]
-        return image
+                num_images_per_prompt=num_images_per_prompt,
+            ).images
+        return images
 
 # --- Main block for testing ---
 if __name__ == "__main__":
@@ -58,13 +60,14 @@ if __name__ == "__main__":
     # Your prompt
     prompt = "A majestic space station orbiting a vibrant blue and green planet, highly detailed, photorealistic, 8k, cinematic lighting"
     
-    image = generator.generate(prompt=prompt)
+    images = generator.generate(prompt=prompt, num_images_per_prompt=5)
     
-    # --- Save Image ---
+    # --- Save Images ---
     timestamp = time.strftime("%Y%m%d-%H%M%S")
-    output_filename = output_dir / f"generated_image_{timestamp}.png"
-    image.save(output_filename)
-    print(f"Image saved to {output_filename}")
+    for i, image in enumerate(images):
+        output_filename = output_dir / f"generated_image_{timestamp}_{i}.png"
+        image.save(output_filename)
+        print(f"Image saved to {output_filename}")
 
     # --- Clean up (optional, as the object goes out of scope) ---
     del generator
