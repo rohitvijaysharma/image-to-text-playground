@@ -1,0 +1,21 @@
+# Web API
+fastapi
+uvicorn[standard]
+python-dotenv
+pydantic[email]
+
+# ML Model
+torch
+diffusers
+transformers
+accelerate
+safetensors
+
+# Database
+SQLAlchemy
+alembic
+
+# Auth
+python-jose[cryptography]
+passlib[bcrypt]
+python-multipart

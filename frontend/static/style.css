@@ -1,0 +1,243 @@
+/* General Body and Layout */
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    margin: 0;
+    background-color: #f7f7f7;
+    color: #333;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+}
+
+#auth-container, #app-container {
+    width: 100%;
+    height: 100vh;
+}
+
+#app-container {
+    display: flex;
+    flex-direction: row;
+}
+
+.hidden {
+    display: none !important;
+}
+
+/* Sidebar (Left Column) */
+.sidebar {
+    width: 350px;
+    padding: 2rem;
+    background-color: #fff;
+    border-right: 1px solid #e0e0e0;
+    display: flex;
+    flex-direction: column;
+}
+
+.app-header {
+    margin-bottom: 2rem;
+}
+
+.logo {
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: #6a0dad; /* Light purple theme */
+    margin-bottom: 0.5rem;
+}
+
+#user-info {
+    font-size: 0.9rem;
+    color: #666;
+}
+
+#logout-btn {
+    background: none;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    padding: 0.25rem 0.5rem;
+    cursor: pointer;
+    font-size: 0.8rem;
+    margin-left: 1rem;
+}
+#logout-btn:hover {
+    background-color: #f0f0f0;
+}
+
+
+/* Controls Panel */
+.controls-panel h3 {
+    margin-top: 0;
+    margin-bottom: 1.5rem;
+    font-size: 1.25rem;
+}
+
+#prompt-form textarea {
+    width: 100%;
+    height: 120px;
+    margin-bottom: 1rem;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    padding: 0.75rem;
+    font-size: 1rem;
+    resize: vertical;
+}
+
+.slider-container {
+    margin-bottom: 1rem;
+}
+
+.cost-display {
+    margin-bottom: 1.5rem;
+    font-size: 0.9rem;
+    color: #555;
+}
+
+#generate-button {
+    width: 100%;
+    padding: 0.8rem;
+    font-size: 1rem;
+    font-weight: bold;
+    background-color: #6a0dad;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+#generate-button:hover {
+    background-color: #580894;
+}
+#generate-button:disabled {
+    background-color: #ccc;
+    cursor: not-allowed;
+}
+
+
+/* Main Content (Center Column) */
+.main-content {
+    flex-grow: 1;
+    padding: 2rem;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: #fafafa;
+}
+
+#image-display-area {
+    text-align: center;
+}
+
+#main-image-container {
+    margin-bottom: 2rem;
+    border: 1px solid #eee;
+    padding: 1rem;
+    background: #fff;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+}
+
+#main-image {
+    max-width: 512px;
+    max-height: 512px;
+    border-radius: 4px;
+}
+
+#options-container h4 {
+    margin-top: 0;
+    margin-bottom: 1rem;
+    color: #555;
+}
+
+#options-grid {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+}
+
+#options-grid .thumbnail {
+    width: 80px;
+    height: 80px;
+    object-fit: cover;
+    border-radius: 8px;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: border-color 0.2s;
+}
+
+#options-grid .thumbnail.active {
+    border-color: #6a0dad;
+}
+
+
+/* History Panel (Right Column) */
+.history-panel {
+    width: 400px;
+    padding: 2rem;
+    background-color: #fff;
+    border-left: 1px solid #e0e0e0;
+    overflow-y: auto;
+}
+
+.history-panel h3 {
+    margin-top: 0;
+    margin-bottom: 1.5rem;
+}
+
+#history-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.history-item {
+    border: 1px solid #eee;
+    border-radius: 8px;
+    padding: 1rem;
+    cursor: pointer;
+    transition: background-color 0.2s, box-shadow 0.2s;
+}
+
+.history-item:hover {
+    background-color: #f9f9f9;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+}
+
+.history-item p {
+    font-weight: 500;
+    margin: 0 0 0.75rem 0;
+    color: #444;
+}
+
+.history-image-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
+    gap: 0.5rem;
+}
+
+.history-image-icon {
+    width: 100%;
+    height: 60px;
+    object-fit: cover;
+    border-radius: 4px;
+}
+
+
+/* Spinner */
+#spinner-container {
+    text-align: center;
+    color: var(--text-light);
+}
+.spinner {
+    border: 4px solid #f3f3f3;
+    border-top: 4px solid var(--accent-color);
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    animation: spin 1s linear infinite;
+    margin: 20px auto;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}

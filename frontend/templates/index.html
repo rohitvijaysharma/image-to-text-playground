@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flux - Text to Image</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div id="auth-container">
+        <div id="login-form-container">
+            <h2>Login</h2>
+            <form id="login-form">
+                <input type="email" id="login-email" name="login-email" placeholder="Email" required>
+                <input type="password" id="login-password" name="login-password" placeholder="Password" required>
+                <button type="submit">Login</button>
+            </form>
+            <p>Don't have an account? <a href="#" id="show-signup">Sign up</a></p>
+        </div>
+        <div id="signup-form-container" class="hidden">
+            <h2>Sign Up</h2>
+            <form id="signup-form">
+                <input type="email" id="signup-email" name="signup-email" placeholder="Email" required>
+                <input type="password" id="signup-password" name="signup-password" placeholder="Password" required>
+                <button type="submit">Sign Up</button>
+            </form>
+            <p>Already have an account? <a href="#" id="show-login">Log in</a></p>
+        </div>
+    </div>
+
+    <div id="app-container" class="hidden">
+        <aside class="sidebar">
+            <header class="app-header">
+                <div class="logo">Flux</div>
+                <div id="user-info">
+                    <span id="user-email"></span> | <span id="user-credits"></span> Credits
+                    <button id="logout-btn">Logout</button>
+                </div>
+            </header>
+            
+            <section class="controls-panel">
+                <h3>Create</h3>
+                <form id="prompt-form">
+                    <textarea id="prompt-input" placeholder="Describe the image you want to create..."></textarea>
+                    <div class="slider-container">
+                        <label for="num_images">Number of Images: <span id="num-images-value">1</span></label>
+                        <input type="range" id="num-images-slider" min="1" max="5" value="1">
+                    </div>
+                    <p class="cost-display">Cost: <span id="generation-cost">1</span> credits</p>
+                    <button type="submit" id="generate-button">Generate</button>
+                </form>
+            </section>
+        </aside>
+
+        <main class="main-content">
+            <div id="image-display-area">
+                <div id="main-image-container">
+                    <img id="main-image" src="" alt="Generated Image"/>
+                </div>
+                <div id="options-container">
+                    <h4>Options</h4>
+                    <div id="options-grid"></div>
+                </div>
+            </div>
+             <div id="spinner-container" class="hidden">
+                <div class="spinner"></div>
+             </div>
+        </main>
+
+        <aside class="history-panel">
+            <h3>History</h3>
+            <div id="history-grid"></div>
+        </aside>
+    </div>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>

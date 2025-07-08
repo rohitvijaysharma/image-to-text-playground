@@ -48,29 +48,3 @@ class ImageGenerator:
             ).images
         return images
 
-# --- Main block for testing ---
-if __name__ == "__main__":
-    # Create a directory to save images
-    output_dir = Path("generated_images")
-    output_dir.mkdir(exist_ok=True)
-
-    print("Initializing ImageGenerator...")
-    generator = ImageGenerator()
-
-    # Your prompt
-    prompt = "A majestic space station orbiting a vibrant blue and green planet, highly detailed, photorealistic, 8k, cinematic lighting"
-    
-    images = generator.generate(prompt=prompt, num_images_per_prompt=5)
-    
-    # --- Save Images ---
-    timestamp = time.strftime("%Y%m%d-%H%M%S")
-    for i, image in enumerate(images):
-        output_filename = output_dir / f"generated_image_{timestamp}_{i}.png"
-        image.save(output_filename)
-        print(f"Image saved to {output_filename}")
-
-    # --- Clean up (optional, as the object goes out of scope) ---
-    del generator
-    if torch.cuda.is_available():
-        torch.cuda.empty_cache()
-
