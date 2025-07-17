@@ -63,6 +63,26 @@ body {
     background-color: #f0f0f0;
 }
 
+.model-status {
+    font-size: 0.8rem;
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+    margin-top: 0.5rem;
+    text-align: center;
+}
+
+.status-ready {
+    background-color: #d4edda;
+    color: #155724;
+    border: 1px solid #c3e6cb;
+}
+
+.status-loading {
+    background-color: #fff3cd;
+    color: #856404;
+    border: 1px solid #ffeaa7;
+}
+
 
 /* Controls Panel */
 .controls-panel h3 {
@@ -240,4 +260,38 @@ body {
 @keyframes spin {
     0% { transform: rotate(0deg); }
     100% { transform: rotate(360deg); }
+}
+
+/* Progress Bar */
+#progress-container {
+    margin-top: 2rem;
+    text-align: center;
+}
+
+#progress-bar {
+    width: 100%;
+    max-width: 400px;
+    height: 8px;
+    background-color: #e0e0e0;
+    border-radius: 4px;
+    margin: 0 auto 1rem auto;
+    overflow: hidden;
+}
+
+#progress-fill {
+    height: 100%;
+    background-color: #6a0dad;
+    width: 0%;
+    transition: width 0.3s ease;
+}
+
+#progress-text {
+    font-size: 1rem;
+    color: #555;
+    margin-bottom: 0.5rem;
+}
+
+#progress-status {
+    font-size: 0.9rem;
+    color: #777;
 }

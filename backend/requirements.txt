@@ -5,4 +5,8 @@ torch
 diffusers
 transformers
 accelerate
-safetensors 
+safetensors
+email-validator
+sqlalchemy
+python-jose[cryptography]
+passlib[bcrypt] 

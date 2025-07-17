@@ -60,6 +60,72 @@ document.addEventListener('DOMContentLoaded', () => {
         return response.json();
     };
 
+    const streamGeneration = async (promptData, onProgress, onImageComplete, onComplete, onError) => {
+        const headers = {
+            'Content-Type': 'application/json',
+        };
+        if (token) {
+            headers['Authorization'] = `Bearer ${token}`;
+        }
+
+        console.log('Making request to /api/generate-stream with headers:', headers);
+        const response = await fetch('/api/generate-stream', {
+            method: 'POST',
+            headers,
+            body: JSON.stringify(promptData),
+        });
+
+        if (!response.ok) {
+            if (response.status === 401) {
+                logout();
+            }
+            throw new Error(`API request failed with status ${response.status}`);
+        }
+
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder();
+
+        try {
+            while (true) {
+                const { done, value } = await reader.read();
+                if (done) break;
+
+                const chunk = decoder.decode(value);
+                const lines = chunk.split('\n');
+
+                for (const line of lines) {
+                    if (line.startsWith('data: ')) {
+                        try {
+                            const data = JSON.parse(line.slice(6));
+                            console.log('Received SSE data:', data);
+                            
+                            switch (data.type) {
+                                case 'progress':
+                                    onProgress(data);
+                                    break;
+                                case 'image_complete':
+                                    onImageComplete(data);
+                                    break;
+                                case 'complete':
+                                    onComplete(data);
+                                    break;
+                                case 'error':
+                                    onError(data);
+                                    break;
+                                default:
+                                    console.log('Unknown SSE data type:', data.type);
+                            }
+                        } catch (e) {
+                            console.error('Failed to parse SSE data:', e, 'Raw line:', line);
+                        }
+                    }
+                }
+            }
+        } finally {
+            reader.releaseLock();
+        }
+    };
+
     const getImageUrl = (path) => `/generated_images/${path}`;
 
     // --- UI Update Functions ---
@@ -74,6 +140,18 @@ document.addEventListener('DOMContentLoaded', () => {
             el.style.display = 'none';
             el.classList.add('hidden');
         }
+    };
+
+    const updateProgress = (progress, currentStep, totalSteps) => {
+        const progressFill = document.getElementById('progress-fill');
+        const progressPercentage = document.getElementById('progress-percentage');
+        const currentStepEl = document.getElementById('current-step');
+        const totalStepsEl = document.getElementById('total-steps');
+        
+        if (progressFill) progressFill.style.width = `${progress}%`;
+        if (progressPercentage) progressPercentage.textContent = `${Math.round(progress)}%`;
+        if (currentStepEl) currentStepEl.textContent = currentStep;
+        if (totalStepsEl) totalStepsEl.textContent = totalSteps;
     };
 
     const updateCost = () => {
@@ -118,6 +196,19 @@ document.addEventListener('DOMContentLoaded', () => {
         } catch (error) {
             console.error('Failed to fetch user info', error);
             logout();
+        }
+    };
+
+    const updateModelStatus = async () => {
+        try {
+            const status = await fetchApi('/model-status');
+            const statusIndicator = document.getElementById('model-status');
+            if (statusIndicator) {
+                statusIndicator.textContent = status.ready ? '🟢 Ready' : '🔴 Loading';
+                statusIndicator.className = status.ready ? 'status-ready' : 'status-loading';
+            }
+        } catch (error) {
+            console.error('Failed to fetch model status', error);
         }
     };
 
@@ -167,6 +258,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         updateUserInfo();
         updateHistory();
+        updateModelStatus();
         
         fetchApi('/cost').then(data => {
             costPerImage = data.cost_per_image;
@@ -245,33 +337,73 @@ document.addEventListener('DOMContentLoaded', () => {
 
         hide(imageDisplayArea);
         show(spinnerContainer);
+        show(document.getElementById('progress-container'));
         generateButton.disabled = true;
+        
+        const generatedImages = [];
 
         try {
             const num_images = parseInt(numImagesSlider.value, 10);
-            const data = await fetchApi('/generate', {
-                method: 'POST',
-                body: JSON.stringify({
-                    prompt: promptInput.value,
-                    num_images_per_prompt: num_images,
-                }),
-            });
-            displayGeneratedImages(data.images.map(img => img.image_path));
-            updateUserInfo(); 
-            updateHistory(); 
+            const promptData = {
+                prompt: promptInput.value,
+                num_images_per_prompt: num_images,
+            };
+
+            console.log('Starting stream generation with:', promptData);
+            await streamGeneration(
+                promptData,
+                // onProgress
+                (data) => {
+                    console.log('Progress:', data);
+                    updateProgress(data.progress, data.step, data.total_steps);
+                },
+                // onImageComplete
+                (data) => {
+                    console.log('Image complete:', data);
+                    generatedImages.push(data.image_path);
+                    displayGeneratedImages(generatedImages);
+                },
+                // onComplete
+                (data) => {
+                    console.log('Generation complete:', data);
+                    updateUserInfo();
+                    updateHistory();
+                },
+                // onError
+                (data) => {
+                    console.error('Generation error:', data);
+                    alert(`Generation failed: ${data.message}`);
+                }
+            );
         } catch (error) {
-            alert('Image generation failed.');
+            console.error('Generation error:', error);
+            alert(`Image generation failed: ${error.message}`);
         } finally {
             hide(spinnerContainer);
+            hide(document.getElementById('progress-container'));
             show(imageDisplayArea);
             generateButton.disabled = false;
+            updateProgress(0, 0, 30);
         }
     });
 
     // --- Initial Load ---
-    if (token) {
-        initializeApp();
-    } else {
-        show(authContainer);
-    }
+    const initializeAppSafely = async () => {
+        if (token) {
+            try {
+                // Test if token is valid by making a simple API call
+                await fetchApi('/model-status');
+                initializeApp();
+            } catch (error) {
+                console.log('Token is invalid, showing login form');
+                token = null;
+                localStorage.removeItem(TOKEN_KEY);
+                show(authContainer);
+            }
+        } else {
+            show(authContainer);
+        }
+    };
+
+    initializeAppSafely();
 });

@@ -36,6 +36,7 @@
                     <span id="user-email"></span> | <span id="user-credits"></span> Credits
                     <button id="logout-btn">Logout</button>
                 </div>
+                <div id="model-status" class="model-status">🔴 Loading</div>
             </header>
             
             <section class="controls-panel">
@@ -64,6 +65,13 @@
             </div>
              <div id="spinner-container" class="hidden">
                 <div class="spinner"></div>
+                <div id="progress-container" class="hidden">
+                    <div id="progress-bar">
+                        <div id="progress-fill"></div>
+                    </div>
+                    <div id="progress-text">Generating image... <span id="progress-percentage">0%</span></div>
+                    <div id="progress-status">Step <span id="current-step">0</span> of <span id="total-steps">30</span></div>
+                </div>
              </div>
         </main>
 

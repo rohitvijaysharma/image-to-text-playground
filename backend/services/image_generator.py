@@ -2,6 +2,7 @@ import torch
 from diffusers import DiffusionPipeline
 from pathlib import Path
 import time
+from typing import Callable, Optional
 
 class ImageGenerator:
     def __init__(self):
@@ -34,8 +35,15 @@ class ImageGenerator:
         height: int = 1024,
         width: int = 1024,
         num_images_per_prompt: int = 1,
+        progress_callback: Optional[Callable[[int, int, int], None]] = None,
     ):
         print(f"Generating {num_images_per_prompt} image(s) for prompt: '{prompt}'")
+        
+        # Custom callback for progress tracking
+        def callback_fn(step, timestep, latents):
+            if progress_callback:
+                progress_callback(step, num_inference_steps, num_images_per_prompt)
+        
         with torch.no_grad():
             images = self.pipe(
                 prompt=prompt,
@@ -45,6 +53,8 @@ class ImageGenerator:
                 height=height,
                 width=width,
                 num_images_per_prompt=num_images_per_prompt,
+                callback=callback_fn,
+                callback_steps=1,  # Call every step
             ).images
         return images
 
